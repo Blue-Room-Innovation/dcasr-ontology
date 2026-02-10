@@ -256,7 +256,8 @@ const currentIndexPath = path.join(currentIndexDir, "index.ts");
 const exportTypes = typeEntries
   .map(
     (t) =>
-      `export type { ${t.rootInterface} } from "../generated/current/${t.typescript.replace(/\.ts$/, ".js")}";`,
+      `export type { ${t.rootInterface} } from "../generated/current/${t.typescript.replace(/\.ts$/, ".js")}";
+export * as ${t.rootInterface}NS from "../generated/current/${t.typescript.replace(/\.ts$/, ".js")}";`,
   )
   .join("\n");
 
@@ -294,7 +295,8 @@ const versionedIndexPath = path.join(versionedIndexDir, "index.ts");
 const versionedExportTypes = typeEntries
   .map(
     (t) =>
-      `export type { ${t.rootInterface} } from "../generated/${buildVersion}/${t.typescript.replace(/\.ts$/, ".js")}";`,
+      `export type { ${t.rootInterface} } from "../generated/${buildVersion}/${t.typescript.replace(/\.ts$/, ".js")}";
+export * as ${t.rootInterface}NS from "../generated/${buildVersion}/${t.typescript.replace(/\.ts$/, ".js")}";`,
   )
   .join("\n");
 
@@ -329,6 +331,10 @@ const versionedExportTypeNames = typeEntries
   .map((t) => t.rootInterface)
   .sort((a, b) => a.localeCompare(b));
 
+const versionedNsExportNames = typeEntries
+  .map((t) => `${t.rootInterface}NS`)
+  .sort((a, b) => a.localeCompare(b));
+
 const rootIndexSource = `${generatedHeader("src/index.ts")}export { createValidator } from "./validator.js";
 export type {
   AjvInstance,
@@ -346,11 +352,17 @@ export type {
   SchemaTypeCurrent
 } from "./current/index.js";
 
+export * from "./current/index.js";
+
 export type {
   SchemaKey${versionTag},
   SchemaTypeMap${versionTag},
   SchemaType${versionTag},
   ${versionedExportTypeNames.join(",\n  ")}
+} from "./${buildVersion}/index.js";
+
+export {
+  ${versionedNsExportNames.join(",\n  ")}
 } from "./${buildVersion}/index.js";
 `;
 

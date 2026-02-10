@@ -1,15 +1,16 @@
 import {
   createValidator,
   type SchemaKeyCurrent,
-  type DigitalProductPassportShape,
+  DppUneceNS,
 } from "@blueroominnovation/ontology-contracts";
 
 const validator = createValidator();
 
 const schemaKey: SchemaKeyCurrent = "dpp-unece";
 
-const payload: DigitalProductPassportShape = {
+const payload: DppUneceNS.DigitalProductPassportShape = {
   "@type": "DigitalProductPassport",
+
   id: "https://example.org/dpp/1",
   issuer: {
     "@type": "CredentialIssuer",

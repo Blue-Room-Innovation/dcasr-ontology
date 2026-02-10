@@ -1,0 +1,766 @@
+@prefix epcis-shape: <https://blue-room-innovation.github.io/dcasr-ontology/shapes/v0.1/epcis-events.shacl.ttl#> .
+@prefix bri-shape: <https://blue-room-innovation.github.io/dcasr-ontology/shapes/v0.1/dpp-unece.shacl.ttl#> .
+@prefix epcis: <https://ref.gs1.org/epcis/> .
+@prefix cbv: <https://ref.gs1.org/cbv/> .
+@prefix gs1: <https://ref.gs1.org/voc/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<> a owl:Ontology ;
+   rdfs:label "EPCIS Events SHACL Shapes"@en ;
+   rdfs:comment "SHACL shapes for validating EPCIS event types based on the EPCIS context."@en .
+
+# ObjectEvent Shape
+epcis-shape:ObjectEventShape
+  a sh:NodeShape ;
+  sh:targetClass epcis:ObjectEvent ;
+  rdfs:label "Object Event"@en ;
+  rdfs:comment "An EPCIS Object Event that records information about physical or digital objects."@en ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+
+  # Include common properties
+  sh:property [
+    sh:path epcis:eventTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which the EPCIS event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:recordTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which this event was recorded."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:eventTimeZoneOffset ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:description "The time zone offset for the event time."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:action ;
+    sh:datatype xsd:string ;
+    sh:in ( "ADD" "OBSERVE" "DELETE" ) ;
+    sh:maxCount 1 ;
+    sh:description "The action performed in this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizStep ;
+    sh:maxCount 1 ;
+    sh:description "The business step associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:disposition ;
+    sh:maxCount 1 ;
+    sh:description "The business condition or disposition of the objects."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizLocation ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The business location where the event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:readPoint ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The specific location where the event was read."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:certificationInfo ;
+    sh:nodeKind sh:IRI ;
+    sh:description "Certification information associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sourceList ;
+    sh:description "List of sources for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:destinationList ;
+    sh:description "List of destinations for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizTransactionList ;
+    sh:description "List of business transactions associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorElementList ;
+    sh:description "List of sensor data associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:persistentDisposition ;
+    sh:description "Persistent disposition information."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:errorDeclaration ;
+    sh:maxCount 1 ;
+    sh:description "Error declaration if this event corrects a previous error."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:ilmd ;
+    sh:maxCount 1 ;
+    sh:description "Instance/Lot Master Data."@en ;
+  ] ;
+
+  # ObjectEvent specific properties
+  sh:property [
+    sh:path epcis:epcList ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of EPCs (Electronic Product Codes) for the objects."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:quantityList ;
+    sh:description "List of quantity elements for class-level objects."@en ;
+  ] .
+
+# AggregationEvent Shape
+epcis-shape:AggregationEventShape
+  a sh:NodeShape ;
+  sh:targetClass epcis:AggregationEvent ;
+  rdfs:label "Aggregation Event"@en ;
+  rdfs:comment "An EPCIS Aggregation Event that records the aggregation or disaggregation of objects."@en ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+
+  # Include common properties
+  sh:property [
+    sh:path epcis:eventTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which the EPCIS event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:recordTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which this event was recorded."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:eventTimeZoneOffset ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:description "The time zone offset for the event time."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:action ;
+    sh:datatype xsd:string ;
+    sh:in ( "ADD" "OBSERVE" "DELETE" ) ;
+    sh:maxCount 1 ;
+    sh:description "The action performed in this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizStep ;
+    sh:maxCount 1 ;
+    sh:description "The business step associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:disposition ;
+    sh:maxCount 1 ;
+    sh:description "The business condition or disposition of the objects."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizLocation ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The business location where the event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:readPoint ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The specific location where the event was read."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:certificationInfo ;
+    sh:nodeKind sh:IRI ;
+    sh:description "Certification information associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sourceList ;
+    sh:description "List of sources for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:destinationList ;
+    sh:description "List of destinations for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizTransactionList ;
+    sh:description "List of business transactions associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorElementList ;
+    sh:description "List of sensor data associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:persistentDisposition ;
+    sh:description "Persistent disposition information."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:errorDeclaration ;
+    sh:maxCount 1 ;
+    sh:description "Error declaration if this event corrects a previous error."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:ilmd ;
+    sh:maxCount 1 ;
+    sh:description "Instance/Lot Master Data."@en ;
+  ] ;
+
+  # AggregationEvent specific properties
+  sh:property [
+    sh:path epcis:parentID ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The parent identifier in the aggregation."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:childEPCs ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of child EPCs in the aggregation."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:childQuantityList ;
+    sh:description "List of child quantity elements."@en ;
+  ] .
+
+# TransformationEvent Shape
+epcis-shape:TransformationEventShape
+  a sh:NodeShape ;
+  sh:targetClass epcis:TransformationEvent ;
+  rdfs:label "Transformation Event"@en ;
+  rdfs:comment "An EPCIS Transformation Event that records the transformation of input objects into output objects."@en ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+
+
+  # Include common properties
+  sh:property [
+    sh:path epcis:eventTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which the EPCIS event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:recordTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which this event was recorded."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:eventTimeZoneOffset ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:description "The time zone offset for the event time."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:action ;
+    sh:datatype xsd:string ;
+    sh:in ( "ADD" "OBSERVE" "DELETE" ) ;
+    sh:maxCount 1 ;
+    sh:description "The action performed in this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizStep ;
+    sh:maxCount 1 ;
+    sh:description "The business step associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:disposition ;
+    sh:maxCount 1 ;
+    sh:description "The business condition or disposition of the objects."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizLocation ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The business location where the event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:readPoint ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The specific location where the event was read."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:certificationInfo ;
+    sh:nodeKind sh:IRI ;
+    sh:description "Certification information associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sourceList ;
+    sh:description "List of sources for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:destinationList ;
+    sh:description "List of destinations for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizTransactionList ;
+    sh:description "List of business transactions associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorElementList ;
+    sh:description "List of sensor data associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:persistentDisposition ;
+    sh:description "Persistent disposition information."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:errorDeclaration ;
+    sh:maxCount 1 ;
+    sh:description "Error declaration if this event corrects a previous error."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:ilmd ;
+    sh:maxCount 1 ;
+    sh:description "Instance/Lot Master Data."@en ;
+  ] ;
+
+  # TransformationEvent specific properties
+  sh:property [
+    sh:path epcis:transformationID ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "Identifier for the transformation process."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:inputEPCList ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of input EPCs for the transformation."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:inputQuantityList ;
+    sh:description "List of input quantity elements."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:outputEPCList ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of output EPCs from the transformation."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:outputQuantityList ;
+    sh:description "List of output quantity elements."@en ;
+  ] .
+
+# TransactionEvent Shape
+epcis-shape:TransactionEventShape
+  a sh:NodeShape ;
+  sh:targetClass epcis:TransactionEvent ;
+  rdfs:label "Transaction Event"@en ;
+  rdfs:comment "An EPCIS Transaction Event that records business transactions."@en ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+
+  # Include common properties
+  sh:property [
+    sh:path epcis:eventTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which the EPCIS event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:recordTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which this event was recorded."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:eventTimeZoneOffset ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:description "The time zone offset for the event time."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:action ;
+    sh:datatype xsd:string ;
+    sh:in ( "ADD" "OBSERVE" "DELETE" ) ;
+    sh:maxCount 1 ;
+    sh:description "The action performed in this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizStep ;
+    sh:maxCount 1 ;
+    sh:description "The business step associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:disposition ;
+    sh:maxCount 1 ;
+    sh:description "The business condition or disposition of the objects."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizLocation ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The business location where the event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:readPoint ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The specific location where the event was read."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:certificationInfo ;
+    sh:nodeKind sh:IRI ;
+    sh:description "Certification information associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sourceList ;
+    sh:description "List of sources for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:destinationList ;
+    sh:description "List of destinations for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizTransactionList ;
+    sh:description "List of business transactions associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorElementList ;
+    sh:description "List of sensor data associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:persistentDisposition ;
+    sh:description "Persistent disposition information."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:errorDeclaration ;
+    sh:maxCount 1 ;
+    sh:description "Error declaration if this event corrects a previous error."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:ilmd ;
+    sh:maxCount 1 ;
+    sh:description "Instance/Lot Master Data."@en ;
+  ] ;
+
+  # TransactionEvent specific properties
+  sh:property [
+    sh:path epcis:epcList ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of EPCs involved in the transaction."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:quantityList ;
+    sh:description "List of quantity elements for class-level objects in the transaction."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:parentID ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The parent identifier if applicable."@en ;
+  ] .
+
+# AssociationEvent Shape
+epcis-shape:AssociationEventShape
+  a sh:NodeShape ;
+  sh:targetClass epcis:AssociationEvent ;
+  rdfs:label "Association Event"@en ;
+  rdfs:comment "An EPCIS Association Event that records the association between objects and a parent."@en ;
+  sh:closed true ;
+  sh:ignoredProperties ( rdf:type ) ;
+
+  # Include common properties
+  sh:property [
+    sh:path epcis:eventTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which the EPCIS event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:recordTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:maxCount 1 ;
+    sh:description "The date and time at which this event was recorded."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:eventTimeZoneOffset ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:description "The time zone offset for the event time."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:action ;
+    sh:datatype xsd:string ;
+    sh:in ( "ADD" "OBSERVE" "DELETE" ) ;
+    sh:maxCount 1 ;
+    sh:description "The action performed in this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizStep ;
+    sh:maxCount 1 ;
+    sh:description "The business step associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:disposition ;
+    sh:maxCount 1 ;
+    sh:description "The business condition or disposition of the objects."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizLocation ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The business location where the event occurred."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:readPoint ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The specific location where the event was read."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:certificationInfo ;
+    sh:nodeKind sh:IRI ;
+    sh:description "Certification information associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sourceList ;
+    sh:description "List of sources for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:destinationList ;
+    sh:description "List of destinations for this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:bizTransactionList ;
+    sh:description "List of business transactions associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorElementList ;
+    sh:description "List of sensor data associated with this event."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:persistentDisposition ;
+    sh:description "Persistent disposition information."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:errorDeclaration ;
+    sh:maxCount 1 ;
+    sh:description "Error declaration if this event corrects a previous error."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:ilmd ;
+    sh:maxCount 1 ;
+    sh:description "Instance/Lot Master Data."@en ;
+  ] ;
+
+  # AssociationEvent specific properties
+  sh:property [
+    sh:path epcis:parentID ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The parent identifier in the association."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:childEPCs ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of child EPCs in the association."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:childQuantityList ;
+    sh:description "List of child quantity elements."@en ;
+  ] .
+
+# QuantityElement Shape
+epcis-shape:QuantityElementShape
+  a sh:NodeShape ;
+  rdfs:label "Quantity Element"@en ;
+  rdfs:comment "A quantity element for class-level identification."@en ;
+
+  sh:property [
+    sh:path epcis:epcClass ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The class-level identifier."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:quantity ;
+    sh:datatype xsd:double ;
+    sh:maxCount 1 ;
+    sh:description "The quantity value."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:uom ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:description "Unit of measure for the quantity."@en ;
+  ] .
+
+# SensorElement Shape
+epcis-shape:SensorElementShape
+  a sh:NodeShape ;
+  rdfs:label "Sensor Element"@en ;
+  rdfs:comment "A sensor element containing sensor data."@en ;
+
+  sh:property [
+    sh:path epcis:deviceID ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The identifier of the sensor device."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:deviceMetadata ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "Metadata about the sensor device."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:rawData ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "Reference to raw sensor data."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:dataProcessingMethod ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+    sh:description "The method used to process sensor data."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:time ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:maxCount 1 ;
+    sh:description "The time of the sensor reading."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorMetadata ;
+    sh:maxCount 1 ;
+    sh:description "Metadata about the sensor reading."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:sensorReport ;
+    sh:description "Sensor report data."@en ;
+  ] .
+
+# ErrorDeclaration Shape
+epcis-shape:ErrorDeclarationShape
+  a sh:NodeShape ;
+  rdfs:label "Error Declaration"@en ;
+  rdfs:comment "An error declaration for correcting previous events."@en ;
+
+  sh:property [
+    sh:path epcis:declarationTime ;
+    sh:datatype xsd:dateTimeStamp ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:description "The time when the error was declared."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:reason ;
+    sh:maxCount 1 ;
+    sh:description "The reason for the error declaration."@en ;
+  ] ;
+
+  sh:property [
+    sh:path epcis:correctiveEventIDs ;
+    sh:nodeKind sh:IRI ;
+    sh:description "List of event IDs that correct this error."@en ;
+  ] .
