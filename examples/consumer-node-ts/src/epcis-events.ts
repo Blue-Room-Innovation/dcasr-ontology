@@ -1,32 +1,23 @@
 import {
   createValidator,
   type SchemaKeyCurrent,
-  EpcisEventsNS,
+  EpcisEventsSchemaNS,
 } from "@blueroominnovation/ontology-contracts";
 
 const validator = createValidator();
 
-const schemaKey: SchemaKeyCurrent = "dpp-unece";
+const schemaKey: SchemaKeyCurrent = "epcis-events";
 
-const payload: EpcisEventsNS.AggregationEventShape = {
-  "@type": "AggregationEvent",
-  "@id": "https://example.org/dpp/1",
-  "action": {
-    "@type": "CredentialIssuer",
-    id: "https://example.org/org/issuer-1",
-    name: "Demo Issuer",
-  },
-  credentialSubject: {
-    "@type": "ProductPassport",
-    product: {
-      "@type": "Product",
-      id: "https://example.org/product/sku-123",
-      name: "Demo Product",
-    },
-    granularityLevel: "item",
-  },
-  validFrom: new Date("2026-01-01T00:00:00Z").toISOString(),
-  validUntil: new Date("2026-12-31T23:59:59Z").toISOString(),
+const payload: EpcisEventsSchemaNS.TransactionEventShape = {
+  "@type": "TransactionEvent",
+  "@id": "urn:uuid:2e5e34fb-9657-4f0c-9a6f-563b3384b9a1",
+  eventTime: new Date().toISOString(),
+  eventTimeZoneOffset: "+01:00",
+  action: "ADD",
+  bizTransactionList: {
+    "@id": "urn:uuid:36d1f5a2-9d48-4cb7-8d91-30b2bcd10a48",
+    bizTransactionType: "urn:example:biztxn:po",
+  }
 };
 
 const result = validator.validate(payload, schemaKey);

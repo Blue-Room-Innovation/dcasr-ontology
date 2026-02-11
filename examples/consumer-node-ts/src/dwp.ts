@@ -1,14 +1,14 @@
 import {
   createValidator,
-  DigitalWastePassportNS,
   type SchemaKeyCurrent,
+  DigitalWastePassportSchemaNS
 } from "@blueroominnovation/ontology-contracts";
 
 const validator = createValidator();
 
 const schemaKey: SchemaKeyCurrent = "dwp";
 
-const payload: DigitalWastePassportNS.DigitalWastePassportShape = {
+const payload: DigitalWastePassportSchemaNS.DigitalWastePassportShape = {
   "@type": "DigitalWastePassport",
 
   id: "https://example.org/dwp/1",
