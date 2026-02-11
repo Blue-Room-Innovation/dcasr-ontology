@@ -268,6 +268,11 @@ class ShaclToJsonSchema:
             if key not in properties:
                 properties[key] = {}
 
+        if closed:
+            for prop_name in self._collect_constraint_paths(shape):
+                if prop_name not in properties:
+                    properties[prop_name] = {}
+
         # Always allow JSON-LD core properties
         properties.setdefault("@id", {"type": "string"})
         properties.setdefault("@type", {"type": ["string", "array"]})
@@ -533,6 +538,29 @@ class ShaclToJsonSchema:
         for entry in Collection(self.graph, list_node):
             constraints.append(self._build_value_schema_from_node(entry))
         return constraints
+
+    def _collect_constraint_paths(self, node: Union[URIRef, BNode]) -> List[str]:
+        names: List[str] = []
+        for prop in self.graph.objects(node, SH.property):
+            path = self.graph.value(prop, SH.path)
+            if path is None or not isinstance(path, URIRef):
+                continue
+            names.append(self._prop_key(path))
+
+        for list_pred in (SH["or"], SH["and"], SH.xone):
+            list_node = self.graph.value(node, list_pred)
+            if list_node:
+                for entry in Collection(self.graph, list_node):
+                    names.extend(self._collect_constraint_paths(entry))
+
+        not_node = self.graph.value(node, SH["not"])
+        if not_node:
+            names.extend(self._collect_constraint_paths(not_node))
+
+        for node_ref in self.graph.objects(node, SH.node):
+            names.extend(self._collect_constraint_paths(node_ref))
+
+        return names
 
     def _prop_key(self, uri: URIRef) -> str:
         if not self.use_local_names:
