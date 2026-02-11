@@ -259,6 +259,8 @@ class ShaclToJsonSchema:
                 ignored.append(str(ignored_list))
 
         for ignored_prop in ignored:
+            if str(ignored_prop) == str(RDF.type):
+                continue
             key = ignored_prop
             if self.use_local_names:
                 try:
