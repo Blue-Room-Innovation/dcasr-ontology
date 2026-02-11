@@ -96,18 +96,24 @@ class ShaclToJsonSchema:
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
             "$defs": defs,
-            "if": {"type": "object", "required": ["@graph"]},
-            "then": {
-                "type": "object",
-                "properties": {
-                    "@graph": {
-                        "type": "array",
-                        "items": {"anyOf": shape_refs},
-                    }
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "@graph": {
+                            "type": "array",
+                            "items": {"anyOf": shape_refs},
+                        }
+                    },
+                    "required": ["@graph"],
                 },
-                "required": ["@graph"],
-            },
-            "else": {"anyOf": shape_refs},
+                {
+                    "allOf": [
+                        {"not": {"required": ["@graph"]}},
+                        {"anyOf": shape_refs},
+                    ]
+                },
+            ],
         }
 
         return schema
@@ -357,11 +363,16 @@ class ShaclToJsonSchema:
 
         class_ref = self.graph.value(node, SH["class"])
         if class_ref:
-            schemas.append(self._ref_schema(class_ref))
+            class_shape = self._shape_for_class(class_ref)
+            if class_shape is not None:
+                schemas.append(self._ref_schema(class_shape))
+            else:
+                schemas.append(self._class_value_schema(class_ref))
 
         node_ref = self.graph.value(node, SH.node)
         if node_ref:
-            schemas.append(self._ref_schema(node_ref))
+            if self._is_node_shape(node_ref):
+                schemas.append(self._ref_schema(node_ref))
 
         if not schemas:
             return {}
@@ -586,6 +597,14 @@ class ShaclToJsonSchema:
             options.append({"type": "object", "properties": {"@type": {"type": "array", "contains": {"const": const_value}}}, "required": ["@type"]})
 
         return {"anyOf": options}
+
+    def _shape_for_class(self, class_ref: URIRef) -> Optional[Union[URIRef, BNode]]:
+        for shape in self.graph.subjects(SH.targetClass, class_ref):
+            return shape
+        return None
+
+    def _class_value_schema(self, class_ref: URIRef) -> JsonSchema:
+        return self._build_type_constraint([class_ref])
 
     @staticmethod
     def _int_value(value: Optional[object]) -> Optional[int]:
