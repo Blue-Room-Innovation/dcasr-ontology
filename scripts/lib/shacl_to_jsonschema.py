@@ -87,7 +87,10 @@ class ShaclToJsonSchema:
         for shape in self.shapes:
             def_name = self._def_name(shape)
             defs[def_name] = self._build_shape_schema(shape)
-            shape_refs.append({"$ref": f"#/$defs/{def_name}"})
+
+        root_shapes = self._root_shapes()
+        for shape in root_shapes:
+            shape_refs.append({"$ref": f"#/$defs/{self._def_name(shape)}"})
 
         schema: JsonSchema = {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -108,6 +111,19 @@ class ShaclToJsonSchema:
         }
 
         return schema
+
+    def _root_shapes(self) -> List[Union[URIRef, BNode]]:
+        roots: List[Union[URIRef, BNode]] = []
+        for shape in self.shapes:
+            if (
+                self.graph.value(shape, SH.targetClass) is not None
+                or self.graph.value(shape, SH.targetNode) is not None
+                or self.graph.value(shape, SH.targetSubjectsOf) is not None
+                or self.graph.value(shape, SH.targetObjectsOf) is not None
+            ):
+                roots.append(shape)
+
+        return roots if roots else self.shapes
 
     def report_diffs(self, schema: JsonSchema) -> None:
         defs = schema.get("$defs", {})
