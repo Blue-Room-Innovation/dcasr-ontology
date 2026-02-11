@@ -60,6 +60,45 @@ function parseRootExportName(tsSource) {
   return null;
 }
 
+function parseExportedTypeNames(tsSource) {
+  const names = new Set();
+  const typeRegex = /export\s+type\s+([A-Za-z0-9_]+)\s*=/g;
+  const ifaceRegex = /export\s+interface\s+([A-Za-z0-9_]+)/g;
+
+  let match;
+  while ((match = typeRegex.exec(tsSource)) !== null) {
+    names.add(match[1]);
+  }
+  while ((match = ifaceRegex.exec(tsSource)) !== null) {
+    names.add(match[1]);
+  }
+
+  return Array.from(names);
+}
+
+function buildAliasBlock(tsSource) {
+  const exported = parseExportedTypeNames(tsSource);
+  if (exported.length === 0) return "";
+  const existing = new Set(exported);
+  const usedAliases = new Set();
+  const lines = [];
+
+  for (const name of exported) {
+    const underscoreIndex = name.indexOf("_");
+    if (underscoreIndex <= 0) continue;
+
+    const alias = name.slice(underscoreIndex + 1);
+    if (!alias || existing.has(alias) || usedAliases.has(alias)) continue;
+
+    usedAliases.add(alias);
+    lines.push(`export type ${alias} = ${name};`);
+  }
+
+  if (lines.length === 0) return "";
+
+  return `\n/**\n * Alias exports without internal prefixes.\n */\n${lines.join("\n")}\n`;
+}
+
 function parseBuildVersionTag(buildVersion) {
   const match = /^v(\d+)\.(\d+)$/.exec(buildVersion);
   if (!match) {
@@ -215,20 +254,23 @@ for (const item of items) {
   const tsDestVersioned = path.join(generatedDestDirVersioned, item.typescript);
 
   await fs.copyFile(schemaSrc, schemaDestCurrent);
-  await fs.copyFile(tsSrc, tsDestCurrent);
 
   log("  copy schema ->", schemaDestCurrent);
   log("  copy types  ->", tsDestCurrent);
 
   // Keep versioned copies too (for optional versioned exports)
   await fs.copyFile(schemaSrc, schemaDestVersioned);
-  await fs.copyFile(tsSrc, tsDestVersioned);
 
   log("  copy schema (versioned) ->", schemaDestVersioned);
   log("  copy types  (versioned) ->", tsDestVersioned);
 
   const schemaSource = await fs.readFile(schemaSrc, "utf8");
   const tsSource = await fs.readFile(tsSrc, "utf8");
+  const aliasBlock = buildAliasBlock(tsSource);
+
+  const tsOutput = aliasBlock ? `${tsSource}${aliasBlock}` : tsSource;
+  await fs.writeFile(tsDestCurrent, tsOutput, "utf8");
+  await fs.writeFile(tsDestVersioned, tsOutput, "utf8");
 
   // Prefer JSON Schema root title (deterministic). Fallback to parsing TS exports.
   const rootExport =
