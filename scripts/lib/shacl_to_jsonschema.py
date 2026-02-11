@@ -39,6 +39,11 @@ def main() -> None:
     parser.add_argument("-o", "--output", required=True, help="Output JSON Schema file")
     parser.add_argument("--naming", default="local", help="Ignored (reserved for compatibility)")
     parser.add_argument("--context", help="Ignored (reserved for compatibility)")
+    parser.add_argument(
+        "--full-iris",
+        action="store_true",
+        help="Use full IRIs for property names (default: local names)",
+    )
     parser.add_argument("-v", "--verbose", action="store_true")
 
     args = parser.parse_args()
@@ -55,7 +60,7 @@ def main() -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     try:
-        converter = ShaclToJsonSchema(input_path)
+        converter = ShaclToJsonSchema(input_path, use_local_names=not args.full_iris)
         schema = converter.build_schema()
         with open(output_path, "w", encoding="utf-8") as f:
             json.dump(schema, f, indent=2)
@@ -67,12 +72,13 @@ def main() -> None:
 
 
 class ShaclToJsonSchema:
-    def __init__(self, shacl_path: Path) -> None:
+    def __init__(self, shacl_path: Path, use_local_names: bool = True) -> None:
         self.graph = Graph()
         self.graph.parse(shacl_path, format="turtle")
         self.shapes = list(self.graph.subjects(RDF.type, SH.NodeShape))
         self.def_name_map: Dict[Union[URIRef, BNode], str] = {}
         self.def_to_shape: Dict[str, Union[URIRef, BNode]] = {}
+        self.use_local_names = use_local_names
 
     def build_schema(self) -> JsonSchema:
         defs: Dict[str, JsonSchema] = {}
@@ -136,7 +142,7 @@ class ShaclToJsonSchema:
             if path is None:
                 continue
             if isinstance(path, URIRef):
-                props.append((str(path), min_count, max_count))
+                props.append((self._prop_key(path), min_count, max_count))
         return props
 
     def _shape_object_section(self, def_schema: JsonSchema) -> JsonSchema:
@@ -186,7 +192,7 @@ class ShaclToJsonSchema:
                 continue
             if not isinstance(path, URIRef):
                 continue
-            prop_name = str(path)
+            prop_name = self._prop_key(path)
             prop_schema, prop_required, prop_forbidden = self._build_property_schema(prop)
             if prop_schema is not None:
                 properties[prop_name] = prop_schema
@@ -231,8 +237,14 @@ class ShaclToJsonSchema:
                 ignored.append(str(ignored_list))
 
         for ignored_prop in ignored:
-            if ignored_prop not in properties:
-                properties[ignored_prop] = {}
+            key = ignored_prop
+            if self.use_local_names:
+                try:
+                    key = self._prop_key(URIRef(ignored_prop))
+                except Exception:
+                    key = ignored_prop
+            if key not in properties:
+                properties[key] = {}
 
         # Always allow JSON-LD core properties
         properties.setdefault("@id", {"type": "string"})
@@ -373,7 +385,7 @@ class ShaclToJsonSchema:
             path = self.graph.value(node, SH.path)
             if path is None or not isinstance(path, URIRef):
                 return None
-            prop_name = str(path)
+            prop_name = self._prop_key(path)
             if forbidden:
                 return {"not": {"required": [prop_name]}}
             if prop_schema is None:
@@ -437,7 +449,7 @@ class ShaclToJsonSchema:
                 continue
             if not isinstance(path, URIRef):
                 continue
-            prop_name = str(path)
+            prop_name = self._prop_key(path)
             prop_schema, prop_required, prop_forbidden = self._build_property_schema(prop)
             if prop_schema is not None:
                 properties[prop_name] = prop_schema
@@ -494,6 +506,20 @@ class ShaclToJsonSchema:
         for entry in Collection(self.graph, list_node):
             constraints.append(self._build_value_schema_from_node(entry))
         return constraints
+
+    def _prop_key(self, uri: URIRef) -> str:
+        if not self.use_local_names:
+            return str(uri)
+        try:
+            _, _, name = self.graph.namespace_manager.compute_qname(uri)
+            return name
+        except Exception:
+            uri_str = str(uri)
+            if "#" in uri_str:
+                return uri_str.rsplit("#", 1)[-1]
+            if "/" in uri_str:
+                return uri_str.rsplit("/", 1)[-1]
+            return uri_str
 
     def _ref_schema(self, node: Union[URIRef, BNode]) -> JsonSchema:
         return {"$ref": f"#/$defs/{self._def_name(node)}"}
