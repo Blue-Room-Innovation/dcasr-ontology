@@ -610,21 +610,37 @@ class ShaclToJsonSchema:
         if not target_classes:
             return {}
         if len(target_classes) == 1:
-            const_value = str(target_classes[0])
+            const_values = self._type_aliases(target_classes[0])
             return {
                 "anyOf": [
-                    {"type": "object", "properties": {"@type": {"const": const_value}}, "required": ["@type"]},
-                    {"type": "object", "properties": {"@type": {"type": "array", "contains": {"const": const_value}}}, "required": ["@type"]},
+                    {"type": "object", "properties": {"@type": self._type_const_schema(const_values)}, "required": ["@type"]},
+                    {"type": "object", "properties": {"@type": {"type": "array", "contains": self._type_const_schema(const_values)}}, "required": ["@type"]},
                 ]
             }
 
         options = []
         for cls in target_classes:
-            const_value = str(cls)
-            options.append({"type": "object", "properties": {"@type": {"const": const_value}}, "required": ["@type"]})
-            options.append({"type": "object", "properties": {"@type": {"type": "array", "contains": {"const": const_value}}}, "required": ["@type"]})
+            const_values = self._type_aliases(cls)
+            options.append({"type": "object", "properties": {"@type": self._type_const_schema(const_values)}, "required": ["@type"]})
+            options.append({"type": "object", "properties": {"@type": {"type": "array", "contains": self._type_const_schema(const_values)}}, "required": ["@type"]})
 
         return {"anyOf": options}
+
+    def _type_aliases(self, class_ref: URIRef) -> List[str]:
+        values = [str(class_ref)]
+        if self.use_local_names:
+            try:
+                _, _, name = self.graph.namespace_manager.compute_qname(class_ref)
+                if name and name not in values:
+                    values.append(name)
+            except Exception:
+                pass
+        return values
+
+    def _type_const_schema(self, values: List[str]) -> JsonSchema:
+        if len(values) == 1:
+            return {"const": values[0]}
+        return {"anyOf": [{"const": value} for value in values]}
 
     def _shape_for_class(self, class_ref: URIRef) -> Optional[Union[URIRef, BNode]]:
         for shape in self.graph.subjects(SH.targetClass, class_ref):
