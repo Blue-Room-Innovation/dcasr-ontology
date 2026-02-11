@@ -543,6 +543,10 @@ class ShaclToJsonSchema:
 
     def _collect_constraint_paths(self, node: Union[URIRef, BNode]) -> List[str]:
         names: List[str] = []
+        path = self.graph.value(node, SH.path)
+        if path is not None and isinstance(path, URIRef):
+            names.append(self._prop_key(path))
+
         for prop in self.graph.objects(node, SH.property):
             path = self.graph.value(prop, SH.path)
             if path is None or not isinstance(path, URIRef):
